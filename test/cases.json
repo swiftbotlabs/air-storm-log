@@ -1,0 +1,87 @@
+{
+ "keep": [
+  "Fresno",
+  "Clovis",
+  "Glendora - Laurel",
+  "Berkeley Aquatic Park"
+ ],
+ "cases": [
+  {
+   "route": "/v1/air",
+   "query": "What was the air quality in Fresno, California on 14 August 2026?",
+   "must": [
+    "AQI \\d+",
+    "Fresno|Clovis",
+    "14 August 2026"
+   ]
+  },
+  {
+   "route": "/v1/air",
+   "query": "What is the air quality in Delhi now?",
+   "must": [
+    "Delhi",
+    "AQI",
+    "PM2\\.5 is"
+   ]
+  },
+  {
+   "route": "/v1/storm",
+   "query": "Was a tornado warning in force in Hopkinsville, Kentucky on 4 April 2025 at 12:00 UTC?",
+   "must": [
+    "^No tornado warning",
+    "Flash Flood Warning"
+   ]
+  },
+  {
+   "route": "/v1/storm",
+   "query": "Is any storm warning active in Denver, Colorado right now?",
+   "must": [
+    "Denver, Colorado"
+   ]
+  },
+  {
+   "route": "/v1/air",
+   "query": "Was Los Angeles or San Francisco more polluted on 9 September 2020?",
+   "must": [
+    "^San Francisco, California had the worse air",
+    "AQI 91",
+    "AQI 96"
+   ]
+  },
+  {
+   "route": "/v1/air",
+   "query": "Compare the air quality of London and Paris now",
+   "must": [
+    "has the worse air|equal",
+    "London",
+    "Paris"
+   ]
+  },
+  {
+   "route": "/v1/storm",
+   "query": "Any active hurricane warnings in Florida?",
+   "must": [
+    "in Florida"
+   ]
+  },
+  {
+   "route": "/v1/storm",
+   "query": "Severe weather alerts in Texas",
+   "must": [
+    "in Texas"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/storm",
+   "query": "Was a tornado warning in force in Hopkinsville, Kentucky on 4 April 2025 at 12:00 UTC?",
+   "from": "Flash Flood Warning",
+   "to": "Tornado Warning",
+   "must": [
+    "^Yes: Tornado Warning"
+   ]
+  }
+ ],
+ "now": "2026-12-24T03:51:19.291Z"
+}

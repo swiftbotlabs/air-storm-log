@@ -1,0 +1,114 @@
+version: "1"
+kind: miner
+slug: air-storm-log
+protocol: generic
+name: "Air and Storm Log: air quality on any day and storm warnings in force at any minute"
+description: >-
+  Air quality at a monitor, a US county or any city, now, at a past hour, on a past day or over a stretch of days, on
+  the US AQI scale with the main pollutant and the concentrations asked for: from the AirNow daily monitor files for
+  places in the United States, otherwise from the CAMS atmospheric model, and details.source says which. Hours or days
+  above a limit are counted, two places or two days are compared, and a list of readings in the question is worked out
+  from its own values. Storm warnings in the United States that are in force now (National Weather Service), or were in
+  force at a past minute or on a past day, month or year (Iowa Environmental Mesonet archive), with hail, wind and
+  tornado tags and end times. Questions about a term, such as PM2.5 or a tornado watch, are answered from a written
+  table. A language model may complete the answer from what was read. A wording that adds a figure found neither in the
+  record nor in the question, or that contradicts the record, is discarded for the plain sentence. details.method says
+  which one was used.
+base_url: https://telegraph-m10-air.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m10-air.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/air-storm-log
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /v1/air
+    external_path: /v1/air
+    method: GET
+    description: >-
+      US AQI, category, main pollutant and concentrations for a monitoring station, county or city: now, at a stated
+      hour, on a stated day, or the worst, best or mean of several days.
+    intents: [AIR_QUALITY_INDEX_GENERAL]
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question in plain language, kept word for word, with every name, number, date, address or hash it holds. Example: Was the air in Fresno, California unhealthy for people with asthma on 14 August 2026?"
+  - path: /v1/storm
+    external_path: /v1/storm
+    method: GET
+    description: >-
+      Tornado, severe thunderstorm and flash flood warnings covering a US place now, at a stated time or during a
+      stated day, when they end, and whether a warning named in the question is the one in force.
+    intents: [STORM_ALERT_GENERAL]
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The full question in plain language, kept word for word, with every name, number, date, address or hash it holds. Example: Was a tornado warning in force in Mayfield, Kentucky on 11 December 2021 at 03:20 UTC?"
+# Request and answer shapes, and where each field sits
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    place:
+      type:
+      - string
+      - 'null'
+      description: Place the warnings are for
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  AIR_QUALITY_INDEX_GENERAL:
+    endpoint: /v1/air
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name, number,
+          date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      answer:
+        path: answer
+  STORM_ALERT_GENERAL:
+    endpoint: /v1/storm
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name, number,
+          date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      location:
+        path: place
+      answer:
+        path: answer
+# End of shapes
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+    - AIR_QUALITY_INDEX_GENERAL
+    - STORM_ALERT_GENERAL
