@@ -35,6 +35,8 @@ A question about a word of the subject, such as "What is PM2.5?", is answered fr
 - National Weather Service active alerts; Iowa Environmental Mesonet archive of storm-based warnings; National Hurricane Center list of active storms.
 - Places: Open-Meteo geocoding (GeoNames).
 
+Air quality forecasts and place data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The replies pick, round and reword the values. The model values contain modified Copernicus Atmosphere Monitoring Service information, and the place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+
 ## Limits
 
 - Official warnings are read for the United States only. Elsewhere the reply is a thunderstorm forecast and says it is not a warning.
