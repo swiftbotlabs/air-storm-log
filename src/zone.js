@@ -6,10 +6,11 @@ const flat = (s) => ` ${String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")
 const cap = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 // the state a question names, in full or as ", NC"; the longest name wins ("West Virginia" is not Virginia)
 export function stateOf(text) {
-  const t = flat(text), k = Object.keys(STATES).filter((s) => t.includes(` ${s} `)).sort((a, b) => b.length - a.length)[0];
+  // "Kansas City, MO" is in Missouri: the letters after the comma decide, and a town's own name is not a state
+  const c = [...String(text).matchAll(/[\p{Ll}.],\s*([A-Z]{2})\b/gu)].map((x) => x[1]).find((x) => Object.values(STATES).includes(x)); if (c) return { code: c, name: cap(Object.keys(STATES).find((s) => STATES[s] === c)) };
+  const t = flat(text).replace(/ (kansas|oklahoma|iowa|texas|michigan|nevada|virginia|colorado|missouri|california|delaware|oregon|idaho) (city|beach|springs|falls)(?= )/g, " "), k = Object.keys(STATES).filter((s) => t.includes(` ${s} `)).sort((a, b) => b.length - a.length)[0];
   if (k) return { code: STATES[k], name: cap(k) };
-  const m = String(text).match(/,\s*([A-Z]{2})\b/), n = m && Object.keys(STATES).find((s) => STATES[s] === m[1]);
-  return n ? { code: m[1], name: cap(n) } : null;
+  return null;
 }
 export function zoneOfText(text) {
   const st = stateOf(text); if (!st || !ZONES[st.code]) return null;
