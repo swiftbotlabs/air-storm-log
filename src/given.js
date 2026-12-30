@@ -17,10 +17,10 @@ export function aqiOf(pollutant, value) {
 const NAMES = [["PM2.5 (24-hour)", "PM ?2[.,]?5|fine particles?|fine particulate matter"], ["PM10 (24-hour)", "PM ?10"], ["ozone (8-hour)", "ozone|O3"], ["NO2 (1-hour)", "NO2|nitrogen dioxide"], ["SO2 (1-hour)", "SO2|sulph?fur dioxide|sulfur dioxide"], ["CO (8-hour)", "CO|carbon monoxide"]];
 const UNIT = "(?:µg|μg|ug|mcg|micrograms?)(?: ?\\/ ?m(?:³|3|\\^3)| per cubic met(?:er|re))|ppb|ppm|parts per billion|parts per million";
 export function givenAir(text) {
-  if (!/\b(AQI|air quality index|US index|category|which pollutant|pollutant (?:that )?(?:sets|drives|is)|main pollutant)\b/i.test(text) || /\b(guideline|WHO|European|CAQI|DAQI|UK index|China|India)\b/.test(text)) return null;
+  if (!/\b(AQI|air quality index|US index|highest index|that index|EPA(?:['’]s)?(?: current)? (?:table|breakpoints)|category|which pollutant|pollutant (?:that )?(?:sets|drives|is)|main pollutant)\b/i.test(text) || /\b(guideline|WHO|European|CAQI|DAQI|UK index|China|India)\b/.test(text)) return null;
   const L = [];
   for (const [p, re] of NAMES) {
-    const m = text.match(new RegExp(`\\b(?:${re})(?![\\w])(?: ?\\([^)]{0,20}\\))?(?!\\s*AQI)(?:\\s+(?:level|reading|average|concentration|value|daily|24-hour|24 hour|8-hour|8 hour|1-hour))*\\s*(?:is|was|of|at|averaged|averages|measured|reads?|=|:|,)?\\s*(?:at |of )?(\\d+(?:\\.\\d+)?)\\s*(${UNIT})?(?![\\w.]*\\d)`, "i")), n = m || text.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(${UNIT}) (?:of |for )?(?:${re})(?![\\w])`, "i"));
+    const m = text.match(new RegExp(`\\b(?:${re})(?![\\w])(?: ?\\([^)]{0,20}\\))?(?!\\s*AQI)(?:,?\\s+(?:level|reading|average|concentration|value|daily|24-hour|24 hour|8-hour|8 hour|1-hour|1 hour|mean|maximum|highest))*\\s*(?:is|was|of|at|averaged|averages|measured|reads?|=|:|,)?\\s*(?:at |of )?(\\d+(?:\\.\\d+)?)(?![- ]?hour)\\s*(${UNIT})?(?![\\w.]*\\d)`, "i")), n = m || text.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(${UNIT}) (?:of |for )?(?:${re})(?![\\w])`, "i"));
     const own = text.match(new RegExp(`\\b(?:${re})(?: ?\\([^)]{0,20}\\))? (?:AQI|index)\\s*(?:is|was|of|at|=|:)?\\s*(\\d{1,3})\\b`, "i"));
     if (own) { L.push({ pollutant: p, aqi: +own[1], given: "AQI" }); continue; }
     if (!n) continue; let v = +n[1]; const u = String(n[2] || "").toLowerCase(), T = TABLE[p]; if (!u && T.unit !== "µg/m³") continue;

@@ -10,7 +10,7 @@ import { MINER_YAML as V1 } from "./yaml_v1.js"; // first text, kept as it was a
 export { Budget } from "./budget.js"; // the daily limit on model calls
 export default makeWorker({
   terms: TERMS,
-  version: "1.4.0", title: "Air and Storm Log", color: "#28608c", yaml: V1, files: { "/miner-v2.yaml": V2, "/miner-v3.yaml": V3, "/miner-v4.yaml": MINER_YAML }, shape: (r, route) => (route.read === readStorm ? stormRisk(r.record) : {}),
+  version: "1.5.0", title: "Air and Storm Log", color: "#28608c", yaml: V1, files: { "/miner-v2.yaml": V2, "/miner-v3.yaml": V3, "/miner-v4.yaml": MINER_YAML, "/miner-v5.yaml": MINER_YAML }, shape: (r, route) => (route.read === readStorm ? stormRisk(r.record) : {}),
   lead: "How clean the air was at a monitor or city on a given day, and which storm warnings were in force at a given minute.",
   routes: {
     "/v1/air": { label: "Air quality", read: readAir, system: "You answer questions about air quality on the US AQI scale: 0-50 Good, 51-100 Moderate, 101-150 Unhealthy for Sensitive Groups, 151-200 Unhealthy, 201-300 Very Unhealthy, 301+ Hazardous. The overall AQI is the highest single pollutant index, never a sum or a mean. Sensitive groups (asthma, children, older people) should cut back above 100, everyone above 150. Name the main pollutant when asked for the overall value. If the source is a model, do not call it a monitor reading." },

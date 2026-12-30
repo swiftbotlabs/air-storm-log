@@ -1,5 +1,6 @@
 // What the words of this subject mean, for questions that name nothing to look up.
 export const TERMS = [
+  ["(?:Meteoalarm|EUMETNET)", "Meteoalarm shows the warnings of the European weather services in four colours. Green: no particular awareness is needed. Yellow: the weather is potentially dangerous, so be aware. Orange: the weather is dangerous and damage is likely, so be prepared. Red: the weather is very dangerous and a threat to life, so take action."],
   ["(?:PM ?2\\.5) (?:and|vs\\.?|versus|or) (?:PM ?10)|(?:PM ?10) (?:and|vs\\.?|versus|or) (?:PM ?2\\.5)", "Both are airborne particles, told apart by size. PM10 is 10 micrometres across or less (dust, pollen, mould) and settles mostly in the nose and upper airways. PM2.5 is 2.5 micrometres or less, mostly from combustion, and reaches deep into the lungs and the bloodstream, so it harms at lower levels. PM2.5 is part of PM10."],
   ["PM ?2\\.5", "PM2.5 is fine airborne particles 2.5 micrometres across or less, mostly from combustion such as traffic, heating, industry and wildfires. They reach deep into the lungs and the bloodstream. It is measured in micrograms per cubic metre (µg/m³)."],
   ["PM ?10", "PM10 is airborne particles 10 micrometres across or less, such as dust, pollen and mould. It is measured in micrograms per cubic metre (µg/m³) and irritates the eyes, nose and airways."],
