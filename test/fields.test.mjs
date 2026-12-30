@@ -1,0 +1,7 @@
+// Through the whole Worker: the field the network scores this kind of question on is in the reply. Replayed sources, skipped without test/fixtures.json.
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import worker from "../src/index.js";
+const P = new URL("./fixtures.json", import.meta.url), FX = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, "utf8")) : null, now = FX?.["@now"]; console.log = () => {};
+if (now) { const R = Date, t = R.parse(now); globalThis.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } }; }
+globalThis.fetch = async (u, o) => { const x = FX[o?.body ? `${u} ${o.body}` : String(u)]; if (!x) throw new Error("no fixture"); return new Response(x.body, { status: x.status }); };
+test("a storm answer carries a risk from 0 to 1 and its level", { skip: !FX && "no recorded source replies here" }, async () => { const d = await (await worker.fetch(new Request("https://x/v1/storm?" + new URLSearchParams({ query: "Is any storm warning active in Denver, Colorado right now?" })), {})).json(); assert.equal(d.status, "ok"); assert.ok(d.risk_score >= 0 && d.risk_score <= 1); assert.match(d.risk_level, /^(LOW|MODERATE|HIGH|SEVERE)$/); });
+test("the miner file maps that field", async () => { const y = await (await worker.fetch(new Request("https://x/miner-v4.yaml"), {})).text(); assert.match(y, /\n      risk_score:\n        path: risk_score\n/); });

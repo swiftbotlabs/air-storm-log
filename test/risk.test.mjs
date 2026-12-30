@@ -1,0 +1,5 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { stormRisk } from "../src/risk.js";
+const is = (rec, score, level) => assert.deepEqual(stormRisk(rec), score == null ? {} : { risk_score: score, risk_level: level });
+test("the strongest alert in force sets the storm risk", () => { is({ active_alerts: [] }, 0, "LOW"); is({ active_alerts: [{ event: "Rip Current Statement" }] }, 0.2, "LOW"); is({ active_alerts: [{ event: "Flood Watch" }, { event: "Wind Advisory" }] }, 0.5, "MODERATE"); is({ storm_warnings_in_force: [{ warning: "Severe Thunderstorm Warning" }], other_products_in_force: [] }, 0.8, "HIGH"); is({ active_alerts: [{ event: "Tornado Warning" }] }, 1, "SEVERE"); });
+test("a forecast counts by its grade or its strongest gust", () => { is({ grade: "Low" }, 0.1, "LOW"); is({ grade: "Low", active_alerts: [{ event: "Winter Storm Warning" }] }, 0.8, "HIGH"); is({ max_gust_kmh: 70, thunderstorm_in_next_36h: false }, 0.5, "MODERATE"); });
+test("no figure where nothing was read", () => { is({ in_the_future: true }); is({ watch: "a", warning: "b" }); is(undefined); });

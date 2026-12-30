@@ -8,7 +8,7 @@ Storm warnings in the United States that are in force now (National Weather Serv
 
 A Telegraph miner for `AIR_QUALITY_INDEX_GENERAL`, `STORM_ALERT_GENERAL`, running as a Cloudflare Worker.
 
-Live: https://telegraph-m10-air.swiftbotlab.workers.dev (try-it page) · YAML: [/miner-v3.yaml](https://telegraph-m10-air.swiftbotlab.workers.dev/miner-v3.yaml)
+Live: https://telegraph-m10-air.swiftbotlab.workers.dev (try-it page) · YAML: [/miner-v4.yaml](https://telegraph-m10-air.swiftbotlab.workers.dev/miner-v4.yaml) (older versions stay at their addresses)
 
 ## Endpoints
 
@@ -24,6 +24,20 @@ curl -G https://telegraph-m10-air.swiftbotlab.workers.dev/v1/air --data-urlencod
 ```
 
 Every reply has `answer`, `confidence` and `status` (`ok`, `not_found`, `bad_input` or `error`), and `details.record` holds everything that was read.
+
+A storm reply also has `risk_score`, from 0 to 1, and `risk_level`. This is a fixed rule of ours, not an official figure. It takes the strongest of what was read:
+
+| Read | Score | Level |
+| --- | --- | --- |
+| Tornado, hurricane, storm surge or extreme wind warning, or an emergency | 1 | SEVERE |
+| Any other warning in force, or a gust forecast of 93 km/h or more, or 100 mm of rain in a day | 0.8 | HIGH |
+| A watch, or a gust forecast of 62 km/h or more, 50 mm in a day, or a thunderstorm | 0.5 | MODERATE |
+| An advisory | 0.3 | LOW |
+| A statement or outlook | 0.2 | LOW |
+| A calm forecast | 0.1 | LOW |
+| No alert in force | 0 | LOW |
+
+When nothing was read, both fields are missing.
 When a source does not answer, the reply names the part that could not be read just now. An unread source is never reported as "no record".
 
 A question about a word of the subject, such as "What is PM2.5?", is answered from a handwritten table (`src/terms.js`) without a lookup.

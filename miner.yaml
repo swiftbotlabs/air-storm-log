@@ -65,6 +65,16 @@ input_schema:
 output_schema:
   type: object
   properties:
+    risk_score:
+      type:
+      - number
+      - 'null'
+      description: Storm risk from 0 to 1, by a fixed rule from the alerts in force and the forecast; not an official figure
+    risk_level:
+      type:
+      - string
+      - 'null'
+      description: LOW, MODERATE, HIGH or SEVERE, from risk_score
     answer:
       type: string
       description: The answer in one to three plain sentences, verdict first.
@@ -102,6 +112,10 @@ intent_mapping:
     output:
       location:
         path: place
+      risk_score:
+        path: risk_score
+      risk_level:
+        path: risk_level
       answer:
         path: answer
 # End of shapes
